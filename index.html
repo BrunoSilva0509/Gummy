@@ -38,6 +38,19 @@ input::placeholder{color:#9A8FAD}
 .btn-wa:hover{background:#3B1859 !important}
 [hidden]{display:none !important}
 </style>
+<script type="text/javascript">
+(function (appId) {
+  window._edrone = window._edrone || {};
+  _edrone.app_id = appId;
+  _edrone.platform = 'custom';
+  var doc = document.createElement('script');
+  doc.type = 'text/javascript';
+  doc.async = true;
+  doc.src = "https://d3bo67muzbfgtl.cloudfront.net/edrone_2_0.js?app_id=" + appId;
+  var s = document.getElementsByTagName('script')[0];
+  s.parentNode.insertBefore(doc, s);
+})("aa91d5d90b319");
+</script>
 </head>
 <body>
 <div class="page" style="min-height:100vh;display:flex;flex-direction:column;overflow-x:clip">
@@ -306,7 +319,14 @@ $('#vip-form').addEventListener('submit',function(e){e.preventDefault();var c=st
  var last=step===steps.length-1;if(!m&&last&&!$('#f-consent').checked)m='Marque o aceite para continuar.';
  if(m){err.textContent=m;return}
  if(!last){step++;render();var f=[nameI,phoneI,emailI][step];f&&f.focus();return}
- /* TODO: enviar {nome, whatsapp, email} para o CRM/webhook do cliente aqui */
+ /* Edrone: inscreve o lead (e-mail + SMS) com a tag Vip Gummy */
+ (function(){try{
+  var nmF=nameI.value.trim(),ph=phoneI.value.replace(/\D/g,''),em=emailI.value.trim();
+  var d={app_id:'aa91d5d90b319',action_type:'subscribe',email:em,first_name:nmF.split(' ')[0],last_name:nmF.split(' ').slice(1).join(' '),phone:'+55'+ph,subscriber_status:'1',sms_subscriber_status:'1',customer_tags:'Vip Gummy'};
+  var E=window._edrone=window._edrone||{};
+  if(typeof E.init==='function'){for(var k in d)E[k]=d[k];E.init()}
+  else{d.sender_type='server';fetch('https://api.edrone.me/trace',{method:'POST',mode:'no-cors',keepalive:true,headers:{'Content-Type':'application/x-www-form-urlencoded'},body:new URLSearchParams(d).toString()})}
+ }catch(x){}})();
  var code='VIP-'+Math.random().toString(36).slice(2,6).toUpperCase(),nm=nameI.value.trim();
  $('#s-name').textContent=nm;$('#s-first').textContent=nm.split(' ')[0];
  $('#form-wrap').hidden=true;var s=$('#success');s.hidden=false;s.style.display='flex'});
